@@ -12,8 +12,10 @@ jobs:
 
       - name: Build app
         run: |
-          xcodebuild -project healthkit-write-steps.xcodeproj \
-            -scheme healthkit-write-steps \
+          PROJ=$(find . -name "*.xcodeproj" -maxdepth 3 | head -n 1)
+          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/{getline; print $1}')
+          xcodebuild -project "$PROJ" \
+            -scheme "$SCHEME" \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
