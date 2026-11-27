@@ -26,13 +26,21 @@ jobs:
             CODE_SIGNING_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO
 
-      - name: Sign with HealthKit Entitlements
+      - name: Sign with Full TrollStore Entitlements
         run: |
-          cat << 'EOF' > entitlements.plist
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
+          BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist")
+          cat << EOF > entitlements.plist
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
           <plist version="1.0">
           <dict>
+            <key>application-identifier</key>
+            <string>0000000000.${BUNDLE_ID}</string>
+            <key>get-task-allow</key>
+            <true/>
+            <key>platform-application</key>
+            <true/>
             <key>com.apple.developer.healthkit</key>
             <true/>
             <key>com.apple.developer.healthkit.access</key>
@@ -42,7 +50,6 @@ jobs:
           </dict>
           </plist>
           EOF
-          APP_PATH=$(find build/Build/Products/Release-iphoneos -name "*.app" | head -n 1)
           ldid -Sentitlements.plist "$APP_PATH"
 
       - name: Package IPA
